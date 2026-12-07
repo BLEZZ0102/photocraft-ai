@@ -418,8 +418,7 @@ mod account_flow {
                 request.extend_from_slice(&chunk[..n]);
                 if let Some(index) = request.windows(4).position(|w| w == b"\r\n\r\n") {
                     let headers = String::from_utf8_lossy(&request[..index]).to_ascii_lowercase();
-                    let length =
-                        headers.lines().find_map(|line| line.strip_prefix("content-length:").and_then(|n| n.trim().parse::<usize>().ok())).unwrap();
+                    let length = headers.lines().find_map(|line| line.strip_prefix("content-length:").and_then(|n| n.trim().parse::<usize>().ok())).unwrap();
                     if request.len() >= index + 4 + length {
                         break;
                     }
@@ -427,8 +426,7 @@ mod account_flow {
             }
             // Hold past DIALOG_DELAY_MS (250 ms) so BlockingOverlay renders while the job runs.
             std::thread::sleep(Duration::from_millis(350));
-            write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())
-                .unwrap();
+            write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
         });
 
         let mut h = Harness::builder().with_size(egui::vec2(1280.0, 900.0)).with_max_steps(64).build_eframe(move |cc| {

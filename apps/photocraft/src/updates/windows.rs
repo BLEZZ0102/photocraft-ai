@@ -80,18 +80,12 @@ pub(super) fn service() -> PrepareFn {
 
 fn progress_from_transfer(transfer: Transfer, fallback_total: u64) -> DownloadProgress {
     match transfer {
-        Transfer::Bytes { done, total } => DownloadProgress {
-            downloaded_bytes: done,
-            total_bytes: if total > 0 { total } else { fallback_total },
-            reconnecting: false,
-            verifying: false,
-        },
-        Transfer::Reconnecting { done, total } => DownloadProgress {
-            downloaded_bytes: done,
-            total_bytes: if total > 0 { total } else { fallback_total },
-            reconnecting: true,
-            verifying: false,
-        },
+        Transfer::Bytes { done, total } => {
+            DownloadProgress { downloaded_bytes: done, total_bytes: if total > 0 { total } else { fallback_total }, reconnecting: false, verifying: false }
+        }
+        Transfer::Reconnecting { done, total } => {
+            DownloadProgress { downloaded_bytes: done, total_bytes: if total > 0 { total } else { fallback_total }, reconnecting: true, verifying: false }
+        }
     }
 }
 

@@ -225,9 +225,8 @@ pub fn preview_release(app: &mut PhotocraftApp, version: &str, url: &str) {
 /// Populate a synthetic in-progress download for offscreen visual snapshots (`examples/snapshot.rs`).
 pub fn preview_downloading(app: &mut PhotocraftApp, version: &str, url: &str, downloaded_bytes: u64, total_bytes: u64) {
     preview_release(app, version, url);
-    app.session.updates.install_status = InstallStatus::Downloading {
-        progress: DownloadProgress { downloaded_bytes, total_bytes, reconnecting: false, verifying: false },
-    };
+    app.session.updates.install_status =
+        InstallStatus::Downloading { progress: DownloadProgress { downloaded_bytes, total_bytes, reconnecting: false, verifying: false } };
 }
 
 pub(crate) fn safe_to_restart(app: &PhotocraftApp) -> bool {

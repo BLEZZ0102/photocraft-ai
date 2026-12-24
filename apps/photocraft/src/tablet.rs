@@ -153,13 +153,20 @@ mod tests {
         assert_eq!(feed.get(), None);
     }
 
+    // Pressure tests run before on-demand system fonts have loaded in the headless harness.
+    fn tablet_session() -> photocraft_engine::Session {
+        let mut session = photocraft_engine::Session::new();
+        session.edit_prefs(|p| p.interface.language = "en".into());
+        session
+    }
+
     /// The platform path end to end, minus the OS: raw AppKit / XInput2 values → the crate's
     /// mapping → this module's sink → the stylus feed → window pointer input on the whole app → `paint.stroke`.
     /// A light-to-heavy pen stroke must paint thin and faint at the light end and wide and opaque
     /// at the heavy end (Size and Opacity on Pen Pressure); a mouse paints full strength.
     fn pressure_stroke(mut next: impl FnMut(f32) -> Option<Sample>) -> (f64, f64, f64, f64) {
         use egui_kittest::Harness;
-        let mut session = photocraft_engine::Session::new();
+        let mut session = tablet_session();
         session.execute("file.new", json!({"width": 240, "height": 80, "background": "white"})).unwrap();
         // The app shares the harness's context, which is where the window's pointer input arrives.
         let mut h = Harness::builder().with_size(egui::vec2(1280.0, 800.0)).with_max_steps(64).build_eframe(move |cc| {
@@ -279,7 +286,7 @@ mod tests {
             // direct ToolEvent dispatcher. The app and harness share the real input context.
             let mut h = Harness::builder().with_size(egui::vec2(1280.0, 800.0)).with_max_steps(64).build_eframe(|cc| {
                 PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
-                PhotocraftApp::with_context(cc.egui_ctx.clone(), photocraft_engine::Session::new(), Default::default())
+                PhotocraftApp::with_context(cc.egui_ctx.clone(), tablet_session(), Default::default())
             });
             let app = h.state_mut();
             app.session.execute("file.new", json!({"width": 120, "height": 80})).unwrap();
@@ -365,7 +372,7 @@ mod tests {
         use egui_kittest::Harness;
         let mut h = Harness::builder().with_size(egui::vec2(1280.0, 800.0)).with_max_steps(64).build_eframe(|cc| {
             PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
-            PhotocraftApp::with_context(cc.egui_ctx.clone(), photocraft_engine::Session::new(), Default::default())
+            PhotocraftApp::with_context(cc.egui_ctx.clone(), tablet_session(), Default::default())
         });
         let app = h.state_mut();
         app.session.execute("file.new", json!({"width": 120, "height": 80})).unwrap();

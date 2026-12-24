@@ -928,7 +928,12 @@ fn on_event(app: &mut PhotocraftApp, ctx: &egui::Context, e: JobEvent) {
         end_batch(app);
         return;
     }
-    let label = if matches!(e.command.as_str(), "edit.ai.codex" | "edit.ai.api") { crate::i18n::t(&e.label).to_owned() } else { e.label.clone() };
+    report_job_outcome(app, e, cancelled_batch);
+}
+
+fn report_job_outcome(app: &mut PhotocraftApp, e: JobEvent, cancelled_batch: bool) {
+    let ai_edit = matches!(e.command.as_str(), "edit.ai.codex" | "edit.ai.api");
+    let label = if ai_edit { crate::i18n::t(&e.label).to_owned() } else { e.label };
     // A removal that wrote its fill to a new layer above a Smart Object explains that layer when the
     // job ends (#12555): the engine's result says which removal it was, which is the only thing the
     // interface can read after a background run.
@@ -938,7 +943,7 @@ fn on_event(app: &mut PhotocraftApp, ctx: &egui::Context, e: JobEvent) {
             // As for an inline copy: the clip is ours now, and goes to the OS clipboard.
             app.clip_external = false;
             app.export_os_clipboard();
-            app.ui.status = e.label;
+            app.ui.status = label;
             app.ui.status_error = false;
         }
         JobOutcome::Done(v) if e.command == "brush.presets.importAbr" => {
@@ -968,17 +973,17 @@ fn on_event(app: &mut PhotocraftApp, ctx: &egui::Context, e: JobEvent) {
             if shown && result.get("selected") == Some(&Value::Bool(true)) {
                 app.ui.view.extras = true;
             }
-            app.ui.status = e.label;
+            app.ui.status = label;
             app.ui.status_error = false;
             crate::shortcut_dispatch::warn_weak_channel_load(app, &e.command, result);
         }
         JobOutcome::Done(_) if cancelled_batch => {
-            app.ui.status = crate::i18n::fmt(tl!("Canceled {label}"), &[("label", &e.label)]);
+            app.ui.status = crate::i18n::fmt(tl!("Canceled {label}"), &[("label", &label)]);
             app.ui.status_error = false;
         }
         JobOutcome::Done(ref result) if e.command == "file.automate.batch" => {
             app.sync_views();
-            app.ui.status = e.label;
+            app.ui.status = label;
             app.ui.status_error = false;
             crate::dialogs::batch_result(app, result);
         }
@@ -989,7 +994,7 @@ fn on_event(app: &mut PhotocraftApp, ctx: &egui::Context, e: JobEvent) {
             app.ui.status_error = false;
         }
         JobOutcome::Failed(err) => {
-            if matches!(e.command.as_str(), "edit.ai.codex" | "edit.ai.api") {
+            if ai_edit {
                 log::warn!("AI Edit job failed ({}): {err}", e.command);
             }
             if matches!(e.command.as_str(), "file.print" | "file.printOneCopy") {

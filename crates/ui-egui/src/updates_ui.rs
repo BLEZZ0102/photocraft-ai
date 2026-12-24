@@ -356,6 +356,19 @@ mod tests {
     }
 
     #[test]
+    fn menu_status_reads_the_same_ai_update_as_the_engine_without_starting_a_check() {
+        let (mut app, calls, _) = app();
+        let ctx = egui::Context::default();
+        preview_release(&mut app, "0.24.6-ai-beta.4.0.3", photocraft_engine::updates_cmds::RELEASES);
+        let status = menus::invoke(&mut app, &ctx, "updates.status", Value::Null).unwrap();
+        assert_eq!(status, app.run("updates.status", serde_json::json!({})).unwrap());
+        assert_eq!(status["result"]["status"], "available");
+        assert_eq!(status["installation"]["status"], "idle");
+        assert!(menus::invoke(&mut app, &ctx, "updates.status", serde_json::json!({"install": true})).is_err());
+        assert_eq!(*calls.lock().unwrap(), 0);
+    }
+
+    #[test]
     fn automatic_check_runs_once_per_launch_even_after_days_or_preference_changes() {
         let (mut app, calls, sender) = app();
         let ctx = egui::Context::default();
